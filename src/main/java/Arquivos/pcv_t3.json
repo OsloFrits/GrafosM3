@@ -1,0 +1,39 @@
+{
+    "orientado": false,
+    "vertices": [
+        {"id": "1", "latitude": null, "longitude": null},
+        {"id": "2", "latitude": null, "longitude": null},
+        {"id": "3", "latitude": null, "longitude": null},
+        {"id": "4", "latitude": null, "longitude": null},
+        {"id": "8", "latitude": null, "longitude": null},
+        {"id": "9", "latitude": null, "longitude": null},
+        {"id": "10", "latitude": null, "longitude": null},
+        {"id": "12", "latitude": null, "longitude": null},
+        {"id": "13", "latitude": null, "longitude": null},
+        {"id": "14", "latitude": null, "longitude": null}
+    ],
+    "arestas": [
+        {"id": 1, "origem": "1", "destino": "2", "peso": 20},
+        {"id": 2, "origem": "1", "destino": "8", "peso": 29},
+        {"id": 3, "origem": "1", "destino": "12", "peso": 29},
+        {"id": 4, "origem": "1", "destino": "13", "peso": 37},
+        {"id": 5, "origem": "2", "destino": "3", "peso": 25},
+        {"id": 6, "origem": "2", "destino": "8", "peso": 28},
+        {"id": 7, "origem": "2", "destino": "12", "peso": 39},
+        {"id": 8, "origem": "3", "destino": "4", "peso": 25},
+        {"id": 9, "origem": "3", "destino": "8", "peso": 30},
+        {"id": 10, "origem": "3", "destino": "13", "peso": 54},
+        {"id": 11, "origem": "4", "destino": "9", "peso": 23},
+        {"id": 12, "origem": "4", "destino": "10", "peso": 33},
+        {"id": 13, "origem": "4", "destino": "14", "peso": 56},
+        {"id": 14, "origem": "8", "destino": "12", "peso": 25},
+        {"id": 15, "origem": "8", "destino": "13", "peso": 22},
+        {"id": 16, "origem": "9", "destino": "10", "peso": 26},
+        {"id": 17, "origem": "9", "destino": "13", "peso": 34},
+        {"id": 18, "origem": "9", "destino": "14", "peso": 32},
+        {"id": 19, "origem": "10", "destino": "14", "peso": 30},
+        {"id": 20, "origem": "12", "destino": "13", "peso": 27},
+        {"id": 21, "origem": "13", "destino": "14", "peso": 24}
+    ],
+    "proximo_id_aresta": 22
+}
