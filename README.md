@@ -5,8 +5,8 @@ Os três trabalhos ficam no mesmo programa, com menu no terminal e desenho dos g
 
 | Trabalho | Assunto | O que entrou na ferramenta |
 |---|---|---|
-| **T1** | Representação e algoritmos básicos | Grafo em lista de adjacência, edição, matrizes, AGM (Prim), DFS e Roy |
-| **T2** | Coloração e caminho mínimo | DSATUR e A* com heurística de Haversine (mapa do Paraná) |
+| **T1 (M1)** | Representação e algoritmos básicos | Grafo em lista de adjacência, edição, matrizes, AGM (Prim), DFS e Roy |
+| **T2 (M2)** | Coloração e caminho mínimo | DSATUR e A* com heurística de Haversine (mapa do Paraná) |
 | **T3 (M3)** | Algoritmos Genéticos | Problema do Caixeiro Viajante (PCV) resolvido com AG |
 
 Dupla: Ana Clara Duarte de Oliveira e Eduardo H. Cardoso
