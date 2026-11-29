@@ -4,9 +4,7 @@ import grafo.Node;
 import java.util.ArrayList;
 
 public class GrafoTeste {
-
     public static Grafo criar(boolean direcionado) {
-
         Grafo grafo = new Grafo(new ArrayList<>(), direcionado);
 
         Node a = new Node(1, "A");
@@ -41,13 +39,7 @@ public class GrafoTeste {
         return grafo;
     }
 
-    /**
-     * Grafo do enunciado do T3 (PCV com Algoritmo Genetico).
-     * 10 cidades (nao existem as cidades 5, 6, 7 e 11) e 21 estradas, nao direcionado.
-     * O deposito e a cidade 1.
-     */
     public static Grafo criarT3() {
-
         Grafo grafo = new Grafo(new ArrayList<>(), false);
 
         Node c1  = new Node(1, "1");

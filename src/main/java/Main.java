@@ -19,14 +19,11 @@ import java.util.Random;
 import java.util.Scanner;
 
 public class Main {
-
     static Scanner scanner = new Scanner(System.in);
 
-    // Grafo que o menu esta usando agora (e o nome dele, para mostrar no menu)
     static Grafo grafo = new Grafo(new ArrayList<>(), false);
     static String nomeGrafo = "vazio";
 
-    // Resultado esperado dos arquivos de teste do DSATUR (numero minimo de cores conhecido)
     static final Map<String, Integer> CORES_ESPERADAS = new LinkedHashMap<>();
     static {
         CORES_ESPERADAS.put("dsatur_bipartido.json", 2);
@@ -35,13 +32,11 @@ public class Main {
     }
 
     public static void main(String[] args) {
-
         int opcao;
         do {
             mostrarMenu();
             opcao = lerInteiro("Opcao: ");
             switch (opcao) {
-                // ARQUIVO
                 case 1 -> carregarArquivo();
                 case 2 -> salvarArquivo();
                 case 3 -> novoGrafo();
@@ -58,7 +53,6 @@ public class Main {
                     System.out.println("Grafo carregado: " + nomeGrafo);
                 }
                 case 5 -> {
-                    // atalho: carrega direto o arquivo mapa_parana.json da pasta de arquivos
                     try {
                         grafo = ArquivoGrafo.carregar("mapa_parana");
                         nomeGrafo = "mapa_parana.json";
@@ -67,25 +61,21 @@ public class Main {
                         System.out.println("Nao foi possivel carregar mapa_parana.json: " + e.getMessage());
                     }
                 }
-                // EDITAR
                 case 6 -> adicionarVertice();
                 case 7 -> removerVertice();
                 case 8 -> editarVertice();
                 case 9 -> adicionarAresta();
                 case 10 -> removerAresta();
                 case 11 -> editarAresta();
-                // VISUALIZAR
                 case 12 -> mostrarGrafo();
                 case 13 -> listarGrafo();
                 case 14 -> mostrarMatrizes();
-                // ALGORITMOS
                 case 15 -> executarAGM();
                 case 16 -> executarDFS(false);
                 case 17 -> executarRoy();
                 case 18 -> executarDsatur();
                 case 19 -> executarCaminhoMinimo();
                 case 20 -> executarPCV();
-                // TESTES
                 case 21 -> testarArquivo();
                 case 22 -> bateriaDsatur();
                 case 0 -> System.out.println("Programa encerrado.");
@@ -94,7 +84,7 @@ public class Main {
         } while (opcao != 0);
 
         scanner.close();
-        System.exit(0); // fecha tambem as janelas do GraphStream que ficaram abertas
+        System.exit(0);
     }
 
     public static void mostrarMenu() {
@@ -132,11 +122,6 @@ public class Main {
         System.out.println("=======================================");
     }
 
-    // =====================================================================
-    // ARQUIVO
-    // =====================================================================
-
-    /** Mostra os .json da pasta e deixa escolher por numero ou nome. Devolve o nome escolhido. */
     public static String escolherArquivo() {
         List<String> arquivos;
         try {
@@ -160,12 +145,10 @@ public class Main {
             int numero = Integer.parseInt(escolha);
             if (numero >= 1 && numero <= arquivos.size()) return arquivos.get(numero - 1);
         } catch (NumberFormatException e) {
-            // nao e numero: usa o texto como nome
         }
         return escolha;
     }
 
-    /** Carrega o arquivo e troca o grafo atual. Devolve o nome carregado (ou null se falhou). */
     public static String carregarArquivo() {
         System.out.println("\n--- CARREGAR GRAFO ---");
         String nome = escolherArquivo();
@@ -201,10 +184,6 @@ public class Main {
         nomeGrafo = "novo (nao salvo)";
         System.out.println("Grafo vazio criado.");
     }
-
-    // =====================================================================
-    // EDITAR
-    // =====================================================================
 
     public static void adicionarVertice() {
         System.out.println("\n--- ADICIONAR VERTICE ---");
@@ -294,7 +273,6 @@ public class Main {
         System.out.println("Aresta alterada.");
     }
 
-    /** Pede origem e destino e devolve a aresta entre eles (ou null). */
     private static Ligacao pedirAresta() {
         if (grafo.getLinhas() == 0) {
             System.out.println("Nao existem arestas.");
@@ -354,10 +332,6 @@ public class Main {
         grafo.setLinhas(Math.max(0, grafo.getLinhas() - linhasParaRemover.size()));
     }
 
-    // =====================================================================
-    // VISUALIZAR
-    // =====================================================================
-
     public static void mostrarGrafo() {
         if (grafoVazio()) return;
         GraphStreamView.exibir(grafo);
@@ -388,16 +362,11 @@ public class Main {
         }
     }
 
-    /** Mostra "id - nome" de cada vertice (os ids de arquivo sao gerados 1, 2, 3...). */
     public static void imprimirVertices() {
         for (Node v : grafo.getListaDeAdjacencia()) {
             System.out.printf("  %3d - %s%n", v.getId(), v.getNome());
         }
     }
-
-    // =====================================================================
-    // ALGORITMOS
-    // =====================================================================
 
     public static void executarAGM() {
         if (grafoVazio()) return;
@@ -411,7 +380,6 @@ public class Main {
         GraphStreamView.exibirAgm(grafo, agm);
     }
 
-    /** @param automatico true = comeca pelo primeiro vertice sem perguntar (usado nos testes) */
     public static void executarDFS(boolean automatico) {
         if (grafoVazio()) return;
         System.out.println("\n--- BUSCA EM PROFUNDIDADE ---");
@@ -445,7 +413,6 @@ public class Main {
     public static void executarDsatur() {
         if (grafoVazio()) return;
 
-        // O enunciado pede o grafo ORIGINAL e o grafo COLORIDO: abre as duas janelas
         GraphStreamView.exibir(grafo);
 
         Dsatur dsatur = new Dsatur();
@@ -481,7 +448,6 @@ public class Main {
         CaminhoMinimo cm = new CaminhoMinimo();
         boolean achou = cm.executar(grafo, origem, destino);
 
-        // O enunciado pede o h(n) apresentado na tela, sempre em relacao ao destino
         System.out.println("\nHeuristica h(n) - Haversine ate " + destino.getNome() + " (km):");
         for (Map.Entry<Node, Double> e : cm.getH().entrySet()) {
             System.out.printf("  %-20s %8.1f%n", e.getKey().getNome(), e.getValue());
@@ -507,10 +473,6 @@ public class Main {
         GraphStreamView.exibirCaminho(grafo, cm.getCaminho(), cm.getCustoTotal());
     }
 
-    // =====================================================================
-    // PCV COM ALGORITMO GENETICO (T3)
-    // =====================================================================
-
     public static void executarPCV() {
         if (grafoVazio()) return;
         if (grafo.getVertices() < 3) {
@@ -519,7 +481,6 @@ public class Main {
         }
         System.out.println("\n--- PCV COM ALGORITMO GENETICO ---");
 
-        // Deposito: cidade onde a rota comeca e termina (no T3 e a cidade 1)
         imprimirVertices();
         Node deposito = buscarVerticePorId(grafo, lerInteiro("ID do deposito (no T3 e o 1): "));
         if (deposito == null) {
@@ -527,13 +488,12 @@ public class Main {
             return;
         }
 
-        // Parametros (padrao ou digitados, sempre dentro das faixas do enunciado)
         int populacao = 200, maxGeracoes = 50;
         double intervalo = 50, cruzamento = 70, mutacao = 1;
         System.out.println("Padrao: populacao 200 | intervalo de geracao 50% | cruzamento 70% | mutacao 1% | 50 geracoes");
         if (!lerSimNao("Usar os parametros padrao? (s/n): ")) {
             populacao   = lerInteiroFaixa("Tamanho da populacao (minimo 100): ", 100, 100000);
-            intervalo   = lerDoubleFaixa("Intervalo de geracao - % substituida (1 a 100): ", 1, 100);
+            intervalo   = lerDoubleFaixa("Intervalo de geracao - % substituida (20 a 100): ", 20, 100);
             cruzamento  = lerDoubleFaixa("Taxa de cruzamento % (60 a 80): ", 60, 80);
             mutacao     = lerDoubleFaixa("Taxa de mutacao % (0.5 a 1): ", 0.5, 1);
             maxGeracoes = lerInteiroFaixa("Numero maximo de geracoes (minimo 50): ", 50, 100000);
@@ -547,7 +507,6 @@ public class Main {
         int limite = maxGeracoes;
 
         while (true) {
-            // Criterio de parada: numero maximo de geracoes (com opcao de seguir mais 20)
             if (ag.getGeracao() >= limite) {
                 if (lerSimNao("Chegou a " + limite + " geracoes. Rodar mais 20? (s/n): ")) {
                     limite += 20;
@@ -556,7 +515,6 @@ public class Main {
                 }
             }
 
-            // No inicio de cada geracao: pergunta se quer ver a populacao
             if (perguntar) {
                 String r = lerTexto("Geracao " + (ag.getGeracao() + 1) + " - ver populacao?"
                         + " (n = nao | t = todos | 10 | 20 | a = rodar ate o fim sem perguntar): ").toLowerCase();
@@ -583,7 +541,6 @@ public class Main {
         GraphStreamView.exibirRotaPCV(grafo, ag.rota(melhor), melhor.getCusto());
     }
 
-    /** Mostra os "quantidade" melhores individuos (a populacao ja esta ordenada pelo custo). */
     private static void mostrarPopulacao(PCVGenetico ag, int quantidade) {
         List<PCVGenetico.Individuo> pop = ag.getPopulacao();
         for (int i = 0; i < Math.min(quantidade, pop.size()); i++) {
@@ -593,14 +550,6 @@ public class Main {
         }
     }
 
-    // =====================================================================
-    // TESTES
-    // =====================================================================
-
-    /**
-     * Carrega um arquivo e roda o algoritmo indicado pelo comeco do nome:
-     * dsatur_ -> DSATUR | agm_ -> AGM | dfs_ -> DFS | roy_ -> Roy | astar_/mapa_ -> A* | pcv_ -> AG | outro -> so desenha
-     */
     public static void testarArquivo() {
         System.out.println("\n--- TESTAR ARQUIVO ---");
         String nome = carregarArquivo();
@@ -627,7 +576,6 @@ public class Main {
         }
     }
 
-    /** Roda o DSATUR em todos os dsatur_*.json e compara com o numero de cores esperado. */
     public static void bateriaDsatur() {
         System.out.println("\n--- BATERIA DE TESTES DO DSATUR ---");
         List<String> arquivos;
@@ -664,7 +612,6 @@ public class Main {
         System.out.println("(Use a opcao 21 para ver qualquer um deles desenhado.)");
     }
 
-    /** Confere se nenhuma aresta liga dois vertices da mesma cor (lacos sao ignorados). */
     public static boolean coloracaoValida(Grafo g) {
         for (Node v : g.getListaDeAdjacencia()) {
             for (Ligacao l : v.getAdjacencia()) {
@@ -686,10 +633,6 @@ public class Main {
         if (c.equals(Color.CYAN)) return "ciano";
         return String.format("rgb(%d,%d,%d)", c.getRed(), c.getGreen(), c.getBlue());
     }
-
-    // =====================================================================
-    // ENTRADA
-    // =====================================================================
 
     private static boolean grafoVazio() {
         if (grafo.getVertices() == 0) {
@@ -729,7 +672,6 @@ public class Main {
         }
     }
 
-    /** Le numero com casas decimais (aceita 0.5 ou 0,5) dentro da faixa. */
     public static double lerDoubleFaixa(String mensagem, double min, double max) {
         while (true) {
             System.out.print(mensagem);

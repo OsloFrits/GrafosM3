@@ -20,26 +20,13 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Adaptador: pega o SEU Grafo (lista de adjacencia com Node/Ligacao)
- * e monta um grafo do GraphStream so para exibir.
- * Os algoritmos continuam rodando no seu Grafo; o GraphStream so desenha.
- */
 public class GraphStreamView {
-
-    // ===== AJUSTE AQUI =====
-    /** Tamanho da janela em pixels. */
     public static int LARGURA_JANELA = 1200;
     public static int ALTURA_JANELA  = 900;
-    /** Distancia entre os vertices: 1 = padrao do GraphStream; 2, 3... = mais afastados. */
     public static double ESPACAMENTO = 2.0;
-    /** Cor padrao do caminho minimo (arestas e vertices do caminho). */
-    public static Color COR_CAMINHO = new Color(0xE5, 0x39, 0x35); // vermelho
-    /** Espessura das arestas do caminho, em pixels. */
+    public static Color COR_CAMINHO = new Color(0xE5, 0x39, 0x35);
     public static int ESPESSURA_CAMINHO = 5;
-    /** true = se TODOS os vertices tiverem latitude/longitude, desenha na posicao do mapa. */
     public static boolean USAR_COORDENADAS = true;
-    // =======================
 
     private static final String CSS =
             "graph { padding: 100px; fill-color: white; }" +
@@ -54,20 +41,10 @@ public class GraphStreamView {
                     "edge.apagada  { fill-color: #ccc; text-color: #bbb; }";
 
     static {
-        // Precisa vir antes de qualquer display()
         System.setProperty("org.graphstream.ui", "swing");
     }
 
-    // ------------------------------------------------------------------
-    // Conversao Grafo -> GraphStream
-    // ------------------------------------------------------------------
-
-    /**
-     * Converte o seu Grafo para um Graph do GraphStream.
-     * @param usarCores se true, pinta os vertices com Node.getCor() (resultado do DSATUR)
-     */
     public static Graph converter(Grafo grafo, String titulo, boolean usarCores) {
-        // MultiGraph aceita arestas paralelas e lacos (loop), que o seu Grafo tambem aceita
         Graph g = new MultiGraph(titulo);
         g.setStrict(false);
         g.setAttribute("ui.stylesheet", CSS);
@@ -76,13 +53,12 @@ public class GraphStreamView {
         g.setAttribute("ui.title", titulo);
 
         boolean noMapa = USAR_COORDENADAS && temCoordenadas(grafo);
-        double fatorLongitude = Math.cos(Math.toRadians(latitudeMedia(grafo))); // corrige o "achatamento"
+        double fatorLongitude = Math.cos(Math.toRadians(latitudeMedia(grafo)));
 
         for (Node v : grafo.getListaDeAdjacencia()) {
             org.graphstream.graph.Node n = g.addNode(String.valueOf(v.getId()));
             n.setAttribute("ui.label", v.getNome());
             if (noMapa) {
-                // x = longitude, y = latitude: as cidades ficam onde estao no mapa
                 n.setAttribute("xy", v.getLongitude() * fatorLongitude, v.getLatitude());
             }
             if (usarCores && v.getCor() != null) {
@@ -91,8 +67,6 @@ public class GraphStreamView {
         }
         if (noMapa) g.setAttribute("posicao.fixa", true);
 
-        // Em grafo nao direcionado a MESMA Ligacao esta na lista dos dois nos,
-        // entao guardo as ja adicionadas para nao desenhar duas vezes.
         Set<Ligacao> vistas = Collections.newSetFromMap(new IdentityHashMap<>());
         int contador = 0;
         for (Node v : grafo.getListaDeAdjacencia()) {
@@ -103,53 +77,33 @@ public class GraphStreamView {
                 if (g.getNode(origem) == null || g.getNode(destino) == null) continue;
                 Edge e = g.addEdge("e" + (contador++), origem, destino, grafo.isDirecionada());
                 e.setAttribute("ui.label", String.valueOf(l.getPeso()));
-                e.setAttribute("layout.weight", ESPACAMENTO); // aresta "mais longa" no layout
+                e.setAttribute("layout.weight", ESPACAMENTO);
             }
         }
         return g;
     }
 
-    // ------------------------------------------------------------------
-    // Exibicoes
-    // ------------------------------------------------------------------
-
-    /** Grafo "original": tudo azul, ignorando cores do DSATUR. */
     public static Viewer exibir(Grafo grafo) {
         return mostrar(converter(grafo, "Grafo", false));
     }
 
-    /** Grafo colorido pelo DSATUR (usa a cor salva em cada Node). */
     public static Viewer exibirColoracao(Grafo grafo, int quantidadeCores) {
         return mostrar(converter(grafo, "DSATUR - " + quantidadeCores + " cores", true));
     }
 
-    /**
-     * Grafo original com um caminho em destaque (para o A*), na cor padrao COR_CAMINHO.
-     * @param caminho vertices na ordem: origem, ..., destino
-     */
     public static Viewer exibirCaminho(Grafo grafo, List<Node> caminho, double custoTotal) {
         return exibirCaminho(grafo, caminho, custoTotal, COR_CAMINHO);
     }
 
-    /**
-     * Mesmo que o de cima, mas escolhendo a cor do caminho.
-     * Ex.: exibirCaminho(grafo, cm.getCaminho(), cm.getCustoTotal(), Color.GREEN);
-     */
     public static Viewer exibirCaminho(Grafo grafo, List<Node> caminho, double custoTotal, Color cor) {
         Graph g = converter(grafo, String.format("Caminho minimo - custo %.1f", custoTotal), false);
         destacarCaminho(g, grafo, caminho, cor);
         return mostrar(g);
     }
 
-    /**
-     * Melhor rota do PCV (Algoritmo Genetico): grafo original com a rota destacada,
-     * o deposito em vermelho escuro e o custo no titulo da janela.
-     * @param rota vertices na ordem: deposito, ..., deposito
-     */
     public static Viewer exibirRotaPCV(Grafo grafo, List<Node> rota, int custo) {
         Graph g = converter(grafo, "PCV (Algoritmo Genetico) - melhor rota - custo " + custo, false);
         destacarCaminho(g, grafo, rota, COR_CAMINHO);
-        // ordem de visita no rotulo (ex.: "8 (3)") e deposito marcado
         for (int i = 1; i < rota.size() - 1; i++) {
             Node v = rota.get(i);
             g.getNode(String.valueOf(v.getId())).setAttribute("ui.label", v.getNome() + " (" + i + ")");
@@ -161,10 +115,6 @@ public class GraphStreamView {
         return mostrar(g);
     }
 
-    /**
-     * Pinta um caminho num Graph ja convertido. Publico para poder destacar
-     * mais de um caminho no mesmo desenho (cada um de uma cor), se quiser.
-     */
     public static void destacarCaminho(Graph g, Grafo grafo, List<Node> caminho, Color cor) {
         if (caminho == null || caminho.isEmpty()) return;
         for (Node v : caminho) {
@@ -179,7 +129,6 @@ public class GraphStreamView {
         }
     }
 
-    /** Grafo original com as arestas da AGM destacadas em vermelho. */
     public static Viewer exibirAgm(Grafo original, Grafo agm) {
         Graph g = converter(original, "AGM - peso total: " + agm.getPesoTotal(), false);
         for (int i = 0; i < g.getEdgeCount(); i++) {
@@ -192,7 +141,6 @@ public class GraphStreamView {
         return mostrar(g);
     }
 
-    /** Ordem de visita da DFS no rotulo de cada vertice (ex.: "A (1)"). */
     public static Viewer exibirDFS(Grafo grafo, List<Node> ordem) {
         Graph g = converter(grafo, "DFS", false);
         for (int i = 0; i < ordem.size(); i++) {
@@ -204,7 +152,6 @@ public class GraphStreamView {
         return mostrar(g);
     }
 
-    /** Pinta cada componente fortemente conexo (Roy) com uma cor. */
     public static Viewer exibirRoy(Grafo grafo, List<List<Node>> componentes) {
         Graph g = converter(grafo, "Roy - " + componentes.size() + " componentes", false);
         for (int c = 0; c < componentes.size(); c++) {
@@ -217,20 +164,16 @@ public class GraphStreamView {
         return mostrar(g);
     }
 
-    // ------------------------------------------------------------------
-    // Auxiliares
-    // ------------------------------------------------------------------
-
     private static Viewer mostrar(Graph g) {
         SwingViewer viewer = new SwingViewer(g, Viewer.ThreadingModel.GRAPH_IN_ANOTHER_THREAD);
         if (!g.hasAttribute("posicao.fixa")) {
-            viewer.enableAutoLayout();                   // posiciona os vertices sozinho
+            viewer.enableAutoLayout();
         }
-        ViewPanel painel = (ViewPanel) viewer.addDefaultView(false); // false = eu crio a janela
+        ViewPanel painel = (ViewPanel) viewer.addDefaultView(false);
 
         SwingUtilities.invokeLater(() -> {
             JFrame janela = new JFrame(String.valueOf(g.getAttribute("ui.title")));
-            janela.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE); // fechar nao encerra o programa
+            janela.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
             janela.add(painel);
             janela.setSize(LARGURA_JANELA, ALTURA_JANELA);
             janela.setLocationRelativeTo(null);
@@ -239,7 +182,6 @@ public class GraphStreamView {
         return viewer;
     }
 
-    /** true se todos os vertices tem coordenada (latitude e longitude diferentes de 0). */
     public static boolean temCoordenadas(Grafo grafo) {
         if (grafo.getListaDeAdjacencia().isEmpty()) return false;
         for (Node v : grafo.getListaDeAdjacencia()) {
@@ -256,7 +198,6 @@ public class GraphStreamView {
 
     private static void pintar(org.graphstream.graph.Node n, Color cor) {
         n.setAttribute("ui.style", "fill-color: " + hex(cor) + ";");
-        // texto preto em cor clara (amarelo, ciano...), branco nas escuras
         double luminancia = 0.299 * cor.getRed() + 0.587 * cor.getGreen() + 0.114 * cor.getBlue();
         if (luminancia > 160) n.setAttribute("ui.class", "claro");
     }
@@ -269,7 +210,6 @@ public class GraphStreamView {
             String s = e.getSourceNode().getId(), t = e.getTargetNode().getId();
             boolean liga = (s.equals(ia) && t.equals(ib)) || (!direcionado && s.equals(ib) && t.equals(ia));
             if (!liga) continue;
-            // se houver arestas paralelas, destaca a de menor peso
             if (melhor == null || peso(e) < peso(melhor)) melhor = e;
         }
         return melhor;
