@@ -195,7 +195,7 @@ _Os enunciados pedem que o uso de IA seja declarado: ferramenta, finalidade e em
 |---|---|---|
 | T1 | Claude | Para auxílio e resolução de código |
 | T2 | Claude | Para auxílio, resolução, refatoração, codificação do `Main` e integração do `GraphStreamView` |
-| T3 | Claude | Na criação direta das funções |
+| T3 | Claude |Para auxílio e resolução de código |
 
 ## API usada para exibição do grafo
 
